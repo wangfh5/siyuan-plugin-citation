@@ -33,7 +33,7 @@ export abstract class DataModal {
   public logger!: ILogger;
   public plugin!: SiYuanPluginCitation;
   public protyle!: Protyle;
-  public selectedList!: string[];
+  public selectedList: string[] = [];
   public onSelection!: (keys: string[]) => void;
   public abstract buildModal():any;
   public abstract getContentFromKey(key: string, shortAuthorLimit?: number):any;
