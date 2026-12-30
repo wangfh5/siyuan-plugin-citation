@@ -165,14 +165,13 @@ curl "http://localhost:23119/api/users/0/items/ITEMKEY/children" -H "Zotero-API-
 
 ## 已知限制
 
-1. **只读访问**: 当前实现仅支持读取数据，不支持修改 Zotero 数据
+1. **有限写入**: 授权后可以在 Zotero 条目中写入思源链接 (backlinks) 和标签 (tags)，不修改其他数据；未授权时只读
 2. **注释支持**: 注释 (annotations) 功能暂未完全实现
 3. **Citation Key**: 从 `extra` 字段中提取，需要 Better BibTeX 生成
 
 ## 未来改进
 
 - [ ] 实现注释 (annotations) 的完整支持
-- [ ] 添加数据修改功能 (tags, backlinks)
 - [ ] 优化批量数据获取性能
 - [ ] 添加缓存机制
 

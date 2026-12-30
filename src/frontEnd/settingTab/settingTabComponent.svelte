@@ -14,6 +14,7 @@
   import { loadLocalRef } from "../../utils/util";
   import { type ILogger } from "../../utils/simple-logger";
   import { type DatabaseType } from "../../database/database";
+  import { authorizeWrite, loadWriteKey } from "../../database/zoteroWebAPIWrite";
 
   import { ItemType, type IOptions } from "./item/item";
   import {
@@ -173,6 +174,9 @@
   // debug-bridge变量
   let dbPassword: string = $state()!;
   let dbSearchDialogType: string = $state()!;
+  // Web API 写入授权状态
+  let writeAuthorized = $state(false);
+  let authorizing = $state(false);
   // 导出相关变量
   let exportWordParam: string = $state("");
   let exportLaTeXParam: string = $state("");
@@ -200,7 +204,7 @@
       text: (plugin.i18n.settingTab as any).debug_bridge.title,
       name: "citation-setting-debug-bridge",
       icon: "#iconPlugin",
-      supportDatabase: ["Zotero (debug-bridge)", "Juris-M (debug-bridge)"],
+      supportDatabase: ["Zotero (debug-bridge)", "Juris-M (debug-bridge)", "Zotero (Web API)", "Juris-M (Web API)"],
     },
     {
       key: 4,
@@ -258,7 +262,8 @@
           ...acc,
           {
             key: panel.key,
-            text: panel.text,
+            // Web API 模式不使用debug-bridge，这一栏只保留Zotero内容模板
+            text: panel.key === 3 && _checkWebAPI(database) ? "Zotero" : panel.text,
             name: panel.name,
             icon: panel.icon,
           },
@@ -483,6 +488,7 @@
     pluginVersion = (file as any).version;
     await initializeData();
     settingsInitialized = true;
+    writeAuthorized = !!(await loadWriteKey(plugin));
   });
 
   onDestroy(() => {
@@ -541,6 +547,16 @@
   }
   let isDebugBridge = $derived(_checkDebugBridge(database));
   let isWebAPI = $derived(_checkWebAPI(database));
+
+  async function authorizeZoteroWrite() {
+    authorizing = true;
+    const result = await authorizeWrite(plugin, database === "Juris-M (Web API)" ? "24119" : "23119");
+    authorizing = false;
+    writeAuthorized = !!(await loadWriteKey(plugin));
+    const message = (plugin.i18n.settingTab as any).debug_bridge.zotero.authorizeWriteResults[result];
+    if (result === "success") plugin.noticer.info(message);
+    else plugin.noticer.error(message);
+  }
 
   async function getAttrViewSuggests(requestedBlock: string, initial = false) {
     const blockID = requestedBlock.trim();
@@ -1468,7 +1484,10 @@
     </Panel>
 
     <Panel display={panels[2].key === panel_focus}>
-      <Tabs focus={debug_bridge_tab_focus_key} tabs={debug_bridge_tabs} >
+      <Tabs
+        focus={isWebAPI ? debug_bridge_tabs[1].key : debug_bridge_tab_focus_key}
+        tabs={isWebAPI ? debug_bridge_tabs.slice(1) : debug_bridge_tabs}
+      >
         {#snippet children({ focus })}
             <!-- 标签页 1 内容 -->
           <div data-type={debug_bridge_tabs[0].name} class:fn__none={debug_bridge_tabs[0].key !== focus}>
@@ -1588,6 +1607,28 @@
                   />
                       {/snippet}
               </Item>
+              {#if isWebAPI}
+                <!-- Web API 模式的写入授权 -->
+                <Item
+                  block={false}
+                  title={(plugin.i18n.settingTab as any).debug_bridge.zotero.authorizeWriteTitle}
+                  text={(plugin.i18n.settingTab as any).debug_bridge.zotero.authorizeWriteDescription}
+                >
+                  {#snippet input()}
+                    <Input
+                      block={false}
+                      normal={true}
+                      type={ItemType.button}
+                      settingKey="Button"
+                      disabled={authorizing}
+                      settingValue={(plugin.i18n.settingTab as any).debug_bridge.zotero[
+                        authorizing ? "authorizeWritePending" : writeAuthorized ? "authorizeWriteDone" : "authorizeWriteBtnText"
+                      ]}
+                      onclicked={authorizeZoteroWrite}
+                    />
+                  {/snippet}
+                </Item>
+              {/if}
             {/if}
           </div>
                   {/snippet}

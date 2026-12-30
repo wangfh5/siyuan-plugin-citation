@@ -54,7 +54,7 @@ Currently, you can use four different sources for literature data: Data Files (B
 | Support for Automatic Referencing from Zotero Drag-and-Drop | × | ✓ | ✓ | ✓ |
 | Supports Inserting Multiple Literature at Once via Search Panel | × | ✓ | × (Citation plugin panel)<br>✓ (Zotero panel) | ✓ |
 | Insert Zotero Selected Items | × | × | ✓ | ✓ |
-| Insert Custom Tags into Zotero Items | × | × | ✓ | ✓ |
+| Insert Custom Tags into Zotero Items | × | × | ✓ | ✓ (requires write authorization) |
 | Export to Word with Citations | × | × | ✓ | ✓ |
 | Export to LaTeX with Citations | × | × | ✓ (requires better-bibtex) | ✓ (requires better-bibtex) |
 
@@ -104,6 +104,7 @@ Currently, you can use four different sources for literature data: Data Files (B
 - Ensure that your Zotero or Juris-M is open before using the plugin.
 - Current scope:
   - Reading items, attachments, and notes is supported.
+  - Inserting SiYuan links and custom tags into Zotero items requires authorization: click `Authorize` in the `Zotero` section of the settings panel, then choose `Always Allow` in the Zotero dialog (tested with Zotero 10). The authorization is stored on this device only, so authorize once per device.
   - Basic attachment import works in the SiYuan desktop app.
   - PDF annotation support is currently limited; for the most complete annotation workflow, `debug-bridge` is still recommended.
 

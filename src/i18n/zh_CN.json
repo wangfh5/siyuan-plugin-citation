@@ -130,7 +130,20 @@
         "zoteroLinkTitleTemplateTitle": "插入Zotero反向链接标题模板",
         "zoteroLinkTitleTemplateDescription": "设置当插入文献的同时插入到Zotero对应条目下的思源反链的标题模板，置空则不会添加反链，变量\"{{siyuanLink}}\"代表链接本身",
         "zoteroTagTemplateTitle": "插入Zotero标签模板",
-        "zoteroTagTemplateDescription": "设置当插入文献的同时添加到对应条目的标签的模板，置空则默认不添加标签，插入多个标签用逗号隔开"
+        "zoteroTagTemplateDescription": "设置当插入文献的同时添加到对应条目的标签的模板，置空则默认不添加标签，插入多个标签用逗号隔开",
+        "authorizeWriteTitle": "允许写入Zotero",
+        "authorizeWriteDescription": "Web API 模式下，插入上面的反链和标签需要Zotero授权（已在Zotero 10上测试）。点击按钮后，请在Zotero弹出的窗口中选择<b>始终允许</b>。授权只保存在本机，不会随思源同步；未授权时插件只读取Zotero数据",
+        "authorizeWriteBtnText": "授权",
+        "authorizeWritePending": "请在Zotero中确认",
+        "authorizeWriteDone": "已授权，点击重新授权",
+        "authorizeWriteResults": {
+          "success": "已获得写入Zotero的授权",
+          "once": "授权没有保存：刚才选择的是“允许”，它只能写入一次。请再次点击“授权”，并选择“始终允许”",
+          "denied": "Zotero中拒绝了授权",
+          "unsupported": "当前版本的Zotero不支持通过本地API写入，请更新Zotero",
+          "tooManyRequests": "授权请求过于频繁，请稍后再试",
+          "failed": "授权失败，请确认Zotero正在运行，并已允许其他应用与Zotero通信"
+        }
       },
       "plugin": {
         "title": "插件设置",
@@ -165,6 +178,8 @@
     "zoteroNotRunning": "找不到${type}或debug-bridge插件，请检查${type}运行情况，并确保debug-bridge插件正常安装并为最新版本",
     "zoteroRequestForbidden": "访问请求被禁止，建议更新到最新版本citation插件",
     "zoteroCannotReached": "无法与Zotero通信，请确保已安装并启用Unblock浏览器插件",
+    "zoteroWriteFailed": "向Zotero写入反链或标签失败，请在控制台查看详情",
+    "zoteroWriteUnauthorized": "Zotero的写入授权已失效，请在设置中重新授权",
     "getLiteratureFailed": "获得引用文献失败",
     "loadLibraryFailed": "文献库导入失败",
     "bbtDisabled": "未检索到citekey字段，请检查better-bibtex插件是否运行，或者切换到使用itemKey进行索引",

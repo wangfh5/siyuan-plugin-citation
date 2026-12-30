@@ -28,6 +28,7 @@ import { createLogger, type ILogger } from "../utils/simple-logger";
 import { isDev, REF_DIR_PATH, STORAGE_NAME, workspaceDir } from "../utils/constants";
 import { fileSearch, generateFileLinks } from "../utils/util";
 import { NoteProcessor } from "../references/noteProcessor";
+import { buildWriteObjects, loadWriteKey, saveWriteKey, type ZoteroWriteContent } from "./zoteroWebAPIWrite";
 
 export abstract class DataModal {
   public logger!: ILogger;
@@ -645,6 +646,7 @@ export class ZoteroWebAPIModal extends DataModal {
   private searchDialog!: SearchDialog;
   private userId: string = "0"; // 本地API使用userId 0
   private tempAttachmentDir = "/temp/plugins/siyuan-plugin-citation/zotero";
+  private writeQueue: Promise<void> = Promise.resolve(); // 写入操作依次执行，避免重复添加链接
 
   constructor(plugin: SiYuanPluginCitation, zoteroType: ZoteroType) {
     super();
@@ -757,6 +759,60 @@ export class ZoteroWebAPIModal extends DataModal {
       ...detail,
       path: tempPath
     };
+  }
+
+  /**
+   * 向Zotero条目写入思源链接和标签。未授权写入时不做任何操作，保持只读。
+   */
+  public async updateDataSourceItem(key: string, content: ZoteroWriteContent) {
+    this.writeQueue = this.writeQueue
+      .then(() => this.writeToItem(processKey(key)[1], content))
+      .catch(e => {
+        this.logger.error("写入Zotero失败, error=>", e);
+        this.plugin.noticer.error((this.plugin.i18n.errors as any).zoteroWriteFailed as string);
+      });
+    return this.writeQueue;
+  }
+
+  private async writeToItem(itemKey: string, content: ZoteroWriteContent) {
+    const writeKey = await loadWriteKey(this.plugin);
+    if (!writeKey) {
+      if (isDev) this.logger.info("未授权写入Zotero，跳过");
+      return;
+    }
+    const itemsURL = `${this.apiBaseUrl}/users/${this.userId}/items`;
+    // 写入请求必须带上 Zotero-Server-ID，因此这里需要读取响应头
+    const itemRes = await axios({
+      method: "get",
+      url: `${itemsURL}/${itemKey}`,
+      headers: this.getWebAPIHeaders()
+    });
+    const childrenRes = await axios({
+      method: "get",
+      url: `${itemsURL}/${itemKey}/children`,
+      headers: this.getWebAPIHeaders()
+    });
+    const objects = buildWriteObjects(itemRes.data, childrenRes.data, content);
+    if (!objects.length) return;
+    try {
+      const res = await axios({
+        method: "post",
+        url: itemsURL,
+        headers: {
+          ...this.getWebAPIHeaders(),
+          "Zotero-API-Key": writeKey,
+          "Zotero-Server-ID": itemRes.headers["zotero-server-id"]
+        },
+        data: objects
+      });
+      if (Object.keys(res.data.failed ?? {}).length) throw new Error(JSON.stringify(res.data.failed));
+      if (isDev) this.logger.info("写入Zotero成功, resJson=>", res.data);
+    } catch (e: any) {
+      if (e.response?.status !== 401) throw e;
+      // 密钥已在Zotero中被清除
+      await saveWriteKey(this.plugin, null);
+      this.plugin.noticer.error((this.plugin.i18n.errors as any).zoteroWriteUnauthorized as string);
+    }
   }
 
   private search(pattern: string) {

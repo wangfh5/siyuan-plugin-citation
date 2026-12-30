@@ -130,7 +130,20 @@
         "zoteroLinkTitleTemplateTitle": "Insert Zotero Backlink Title Template",
         "zoteroLinkTitleTemplateDescription": "Set the title template for inserting SiYuan backlinks to Zotero corresponding items. Leave it blank if you do not want to add backlinks. The variable \"{{siyuanLink}}\" represents the link itself.",
         "zoteroTagTemplateTitle": "Insert Zotero Tag Template",
-        "zoteroTagTemplateDescription": "Set the template for adding tags to the corresponding item when inserting literature. Leave it blank for no default tags, use commas to insert multiple tags."
+        "zoteroTagTemplateDescription": "Set the template for adding tags to the corresponding item when inserting literature. Leave it blank for no default tags, use commas to insert multiple tags.",
+        "authorizeWriteTitle": "Allow Writing to Zotero",
+        "authorizeWriteDescription": "In Web API mode, inserting the backlinks and tags above requires authorization from Zotero (tested with Zotero 10). After clicking the button, choose <b>Always Allow</b> in the Zotero dialog. The authorization is stored on this device only and is not synced by SiYuan. Without it, the plugin only reads Zotero data.",
+        "authorizeWriteBtnText": "Authorize",
+        "authorizeWritePending": "Confirm in Zotero",
+        "authorizeWriteDone": "Authorized (click to redo)",
+        "authorizeWriteResults": {
+          "success": "Writing to Zotero is now authorized.",
+          "once": "Not saved: you chose \"Allow\", which permits a single write only. Click Authorize again and choose \"Always Allow\".",
+          "denied": "The authorization was denied in Zotero.",
+          "unsupported": "This version of Zotero does not support writing through the local API. Please update Zotero.",
+          "tooManyRequests": "Too many authorization requests. Please try again later.",
+          "failed": "Authorization failed. Make sure Zotero is running and other applications are allowed to communicate with it."
+        }
       },
       "plugin": {
         "title": "Plugin Settings",
@@ -165,6 +178,8 @@
     "zoteroNotRunning": "Unable to find ${type} or the debug-bridge plugin. Please check if ${type} is running and ensure the debug-bridge plugin is properly installed and up to date.",
     "zoteroRequestForbidden": "Access request denied. Please update the citation plugin to the latest version.",
     "zoteroCannotReached": "Failed to communicate with Zotero. Ensure the Unblock browser plugin is installed and enabled.",
+    "zoteroWriteFailed": "Failed to write the backlink or tags to Zotero. See the console for details.",
+    "zoteroWriteUnauthorized": "The authorization to write to Zotero is no longer valid. Please authorize again in the settings.",
     "getLiteratureFailed": "Failed to Get Cited Literature",
     "loadLibraryFailed": "Failed to Import Literature Library",
     "bbtDisabled": "No 'citekey' field detected. Please check if the better-bibtex plugin is running or switch to using 'itemKey' as the index.",
